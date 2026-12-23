@@ -18,6 +18,36 @@ targets:
       - target: SmarterPhoneWidget
     info:
       path: SmarterPhone/Info.plist
+      properties:
+        CFBundleDisplayName: MonoPad
+        CFBundleName: MonoPad
+        LSRequiresIPhoneOS: true
+        UIAppFonts:
+          - SmarterLCD-Regular.ttf
+          - SmarterLCD-Bold.ttf
+        LSApplicationQueriesSchemes:
+          - whatsapp
+          - maps
+          - calshow
+          - mobilenotes
+          - x-apple-reminderkit
+          - music
+          - photos-redirect
+          - ibooks
+          - youtube
+          - instagram
+          - reddit
+          - twitter
+          - mailto
+          - sms
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSPhotoLibraryAddUsageDescription: MonoPad saves generated retro pixel Lock Screen wallpapers to your Photos library.
+        UIStatusBarHidden: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: co.smarterphone.ipad
@@ -33,6 +63,10 @@ targets:
       - path: SmarterPhoneWidget
     info:
       path: SmarterPhoneWidget/Info.plist
+      properties:
+        CFBundleDisplayName: MonoPad LCD
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: co.smarterphone.ipad.widget
