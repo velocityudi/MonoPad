@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SmarterPhone" />
+  <meta name="description" content="A calm, retro two-tone LCD minimalist launcher counterpart for iPad with pixel icons, classic keypad pause, widgets, insights, built-in apps, and games." />
+  <meta name="theme-color" content="#cad3c0" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <title>SmarterPhone — Retro Minimalist iPad Counterpart</title>
+  <link rel="stylesheet" href="assets/fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="lcd-grid anim-on">
+  <div id="bezel" class="device-shell">
+    <main id="screen" class="lcd-screen" role="application" aria-label="SmarterPhone iPad">
+      <!-- Persistent Retro Status Bar -->
+      <header id="statusBar" class="status-bar">
+        <div class="status-left">
+          <span id="statusSignal" class="status-signal" aria-label="Signal"></span>
+          <span id="statusMode" class="status-pill"></span>
+          <button id="btnFocusBadge" class="status-pill status-btn hidden" title="Open Focus Timer"></button>
+        </div>
+        <button id="btnShadePull" class="shade-handle" aria-label="Open notifications and quick controls">
+          <span class="handle-bar"></span>
+        </button>
+        <div class="status-right">
+          <button id="btnLockPreview" class="icon-mini-btn" title="Lock Screen Preview" aria-label="Lock Screen Preview">LOCK</button>
+          <button id="btnPagerQuick" class="icon-mini-btn" title="Pager Mode" aria-label="Pager Mode">PGR</button>
+          <span id="statusBattery" class="battery-wrap" aria-label="Battery"></span>
+        </div>
+      </header>
+
+      <!-- Active View Container -->
+      <section id="viewRoot" class="view-root"></section>
+
+      <!-- Bottom Navigation Bar (visible on Home) -->
+      <footer id="bottomBar" class="bottom-bar">
+        <button id="btnOpenApps" class="nav-btn primary-nav" aria-label="Open Apps list">
+          <span id="navAppsIcon" class="btn-px-icon"></span>
+          <span>Apps</span>
+        </button>
+        <button id="btnOpenInsights" class="nav-btn" aria-label="Open Insights">
+          <span id="navInsightsIcon" class="btn-px-icon"></span>
+          <span>Insights</span>
+        </button>
+        <button id="btnOpenExtras" class="nav-btn" aria-label="Open Extras">
+          <span id="navExtrasIcon" class="btn-px-icon"></span>
+          <span>Extras</span>
+        </button>
+        <button id="btnOpenSettings" class="nav-btn" aria-label="Open Settings">
+          <span id="navSettingsIcon" class="btn-px-icon"></span>
+          <span>Settings</span>
+        </button>
+      </footer>
+
+      <!-- Overlay: Notification / Quick Controls Shade (Swipe Down) -->
+      <aside id="shadeOverlay" class="overlay-shade hidden" aria-hidden="true">
+        <div class="overlay-panel shade-panel">
+          <div class="overlay-header">
+            <span class="title-sm">NOTIFICATIONS &amp; QUICK</span>
+            <button id="btnCloseShade" class="btn-sm">Close</button>
+          </div>
+          <div id="quickToggles" class="quick-toggles"></div>
+          <div class="divider"></div>
+          <div class="overlay-subhead">
+            <span>RECENT ALERTS</span>
+            <button id="btnClearAlerts" class="btn-link">Clear</button>
+          </div>
+          <div id="alertsList" class="alerts-list"></div>
+        </div>
+      </aside>
+
+      <!-- Overlay: Pause Keypad Gate (Code or Math) -->
+      <aside id="pauseOverlay" class="overlay-modal hidden" aria-hidden="true">
+        <div class="modal-box keypad-box">
+          <div class="pause-header">
+            <span id="pauseAppIcon" class="pause-icon"></span>
+            <div>
+              <div id="pauseTitle" class="pause-title">Open App?</div>
+              <div id="pauseSubtitle" class="pause-sub">A small pause before you go.</div>
+            </div>
+          </div>
+          <div id="pausePrompt" class="pause-prompt"></div>
+          <div id="pauseEntry" class="pause-entry" aria-live="polite"></div>
+          <div id="keypadGrid" class="keypad-grid"></div>
+          <div class="pause-footer">
+            <button id="btnPauseCancel" class="btn-sm">Go back</button>
+            <button id="btnPauseFocusNote" class="btn-link hidden">Focus active</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Overlay: Context Menu (Long-press / right-click app) -->
+      <aside id="contextOverlay" class="overlay-modal hidden" aria-hidden="true">
+        <div class="modal-box context-box">
+          <div class="overlay-header">
+            <span id="contextTitle" class="title-sm">APP OPTIONS</span>
+            <button id="btnCloseContext" class="btn-sm">Close</button>
+          </div>
+          <div id="contextBody" class="context-body"></div>
+        </div>
+      </aside>
+
+      <!-- Overlay: Lock Screen Wallpaper Preview -->
+      <aside id="lockOverlay" class="overlay-lock hidden" aria-hidden="true">
+        <canvas id="lockCanvas" class="lock-canvas"></canvas>
+        <div class="lock-ui">
+          <div id="lockTime" class="lock-clock">12:00</div>
+          <div id="lockDate" class="lock-date">Tue, Dec 22</div>
+          <div id="lockWeather" class="lock-meta"></div>
+        </div>
+        <div class="lock-actions">
+          <button id="btnLockPrev" class="btn-sm">◀</button>
+          <span id="lockName" class="lock-name">Plain</span>
+          <button id="btnLockNext" class="btn-sm">▶</button>
+          <button id="btnLockExport" class="btn-sm">Save PNG</button>
+          <button id="btnLockClose" class="btn-sm btn-invert">Unlock</button>
+        </div>
+      </aside>
+
+      <!-- Overlay: Pager Mode -->
+      <aside id="pagerOverlay" class="overlay-pager hidden" aria-hidden="true">
+        <div class="pager-top">
+          <span>PAGER MODE · DND</span>
+          <span id="pagerBattery"></span>
+        </div>
+        <div class="pager-center">
+          <div id="pagerTime" class="pager-clock">12:00</div>
+          <div id="pagerDate" class="pager-date"></div>
+          <div class="pager-card">
+            <div class="pager-card-head">
+              <span id="pagerMsgMeta">MSG 1 / 1</span>
+              <span class="pager-dot">●</span>
+            </div>
+            <div id="pagerMsgFrom" class="pager-from"></div>
+            <div id="pagerMsgBody" class="pager-body"></div>
+            <div class="pager-nav">
+              <button id="btnPagerPrev" class="btn-sm">◀ Prev</button>
+              <button id="btnPagerNext" class="btn-sm">Next ▶</button>
+            </div>
+          </div>
+        </div>
+        <div class="pager-bottom">
+          <button id="btnPagerLeave" class="hold-leave-btn" aria-label="Hold to leave Pager mode">
+            <span id="holdProgress" class="hold-progress"></span>
+            <span class="hold-label">HOLD TO LEAVE</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Subtle LCD Ghost Flash Layer -->
+      <div id="lcdFlash" class="lcd-flash"></div>
+      <!-- Toast Banner -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/wallpapers.js"></script>
+  <script src="js/apps.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
