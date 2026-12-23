@@ -58,6 +58,7 @@ private struct HabitsAppView: View {
     private let dayLetters = ["S", "M", "T", "W", "T", "F", "S"]
 
     var body: some View {
+        @Bindable var s = store
         let pal = store.activePalette
         let today = AppStore.todayKey()
         let activeIdx = store.habits.firstIndex(where: { $0.id == selectedId }) ?? store.habits.indices.first
@@ -74,7 +75,7 @@ private struct HabitsAppView: View {
             HStack(alignment: .top, spacing: 14) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("YOUR HABITS (\(store.habits.count)/14)").font(.lcd(13, bold: true))
-                    ForEach($store.habits) { $habit in
+                    ForEach($s.habits) { $habit in
                         let done = habit.completedDates.contains(today)
                         HStack {
                             Button(done ? "[×]" : "[ ]") {
@@ -91,11 +92,14 @@ private struct HabitsAppView: View {
                             Button {
                                 selectedId = habit.id
                             } label: {
-                                Text(habit.name).font(.lcd(14, bold: true))
-                                Spacer()
+                                HStack {
+                                    Text(habit.name).font(.lcd(14, bold: true))
+                                    Spacer()
+                                }
                             }
                             Button("Del") {
-                                store.habits.removeAll { $0.id == habit.id }
+                                let hid = habit.id
+                                store.habits.removeAll { $0.id == hid }
                             }.font(.lcd(11)).underline()
                         }
                         .padding(8)
@@ -165,6 +169,7 @@ private struct ChecklistAppView: View {
     @State private var text = ""
 
     var body: some View {
+        @Bindable var s = store
         let pal = store.activePalette
         VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -182,18 +187,23 @@ private struct ChecklistAppView: View {
             }
             ScrollView {
                 VStack(spacing: 6) {
-                    ForEach($store.checklist) { $item in
+                    ForEach($s.checklist) { $item in
                         HStack {
                             Button {
                                 item.isDone.toggle()
                                 RetroAudio.click()
                             } label: {
-                                Text("\(item.isDone ? "[×]" : "[ ]") \(item.text)")
-                                    .strikethrough(item.isDone)
-                                    .foregroundStyle(item.isDone ? pal.fgSoft : pal.fg)
-                                Spacer()
+                                HStack {
+                                    Text("\(item.isDone ? "[×]" : "[ ]") \(item.text)")
+                                        .strikethrough(item.isDone)
+                                        .foregroundStyle(item.isDone ? pal.fgSoft : pal.fg)
+                                    Spacer()
+                                }
                             }
-                            Button("Del") { store.checklist.removeAll { $0.id == item.id } }
+                            Button("Del") {
+                                let cid = item.id
+                                store.checklist.removeAll { $0.id == cid }
+                            }
                                 .font(.lcd(11)).underline()
                         }
                         .padding(10).background(pal.surface).border(pal.border, width: 2)
@@ -250,7 +260,16 @@ private struct NotesAppView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("EDITOR · AUTO-SAVED").font(.lcd(11, bold: true)).foregroundStyle(pal.fgSoft)
                 if let i = idx {
-                    TextEditor(text: $store.notes[i].body)
+                    let noteId = store.notes[i].id
+                    TextEditor(text: Binding(
+                        get: { store.notes.first(where: { $0.id == noteId })?.body ?? "" },
+                        set: { newVal in
+                            if let pos = store.notes.firstIndex(where: { $0.id == noteId }) {
+                                store.notes[pos].body = newVal
+                                store.notes[pos].updated = AppStore.todayKey()
+                            }
+                        }
+                    ))
                         .scrollContentBackground(.hidden)
                         .padding(10)
                         .background(pal.surface)
